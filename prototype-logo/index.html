@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE (throwaway, branch prototype/logo): logo + social-preview variants for
+     "Logo and social-preview art for groundfog" (#1304). Not for merging.
+     Plan: four structurally different marks, switchable via ?variant=A..D, each shown at
+     favicon sizes, light/dark, in a README header and a 1280x640 social preview. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PROTOTYPE — groundfog logo variants</title>
+<style>
+  :root { --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; font-family: var(--ui); background: #f6f7f9; color: #1f2328; padding: 32px 32px 120px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #656d76; margin: 32px 0 12px; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end; }
+  .tile { background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: #656d76; }
+  .tile.dark { background: #0d1117; border-color: #30363d; color: #8b949e; }
+  .tab { display: flex; align-items: center; gap: 6px; background: #e6e9ee; border-radius: 8px 8px 0 0; padding: 6px 12px; font-size: 12px; }
+  .tab.dark { background: #2b2f36; color: #c9d1d9; }
+  .readme { background: #fff; border: 1px solid #d0d7de; border-radius: 6px; padding: 32px; max-width: 880px; text-align: center; }
+  .readme.dark { background: #0d1117; border-color: #30363d; color: #e6edf3; }
+  .readme h1 { font-size: 32px; margin: 8px 0; font-weight: 600; }
+  .readme p { margin: 0 auto; max-width: 640px; font-weight: 600; }
+  .social-wrap { width: 640px; height: 320px; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+  .social { width: 1280px; height: 640px; transform: scale(.5); transform-origin: 0 0; display: flex; align-items: center; padding: 0 96px; box-sizing: border-box; gap: 64px; }
+  .social .name { font-size: 96px; font-weight: 700; letter-spacing: -.02em; }
+  .social .tag { font-size: 32px; line-height: 1.35; margin-top: 16px; opacity: .85; max-width: 760px; }
+  .social .url { font-size: 26px; margin-top: 28px; opacity: .6; }
+  .notes { max-width: 880px; background: #fff8c5; border: 1px solid #d4a72c; border-radius: 6px; padding: 12px 16px; font-size: 14px; }
+  #switcher { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; border-radius: 999px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; box-shadow: 0 6px 24px rgba(0,0,0,.35); font-size: 14px; z-index: 10; }
+  #switcher button { background: #333; color: #fff; border: 0; border-radius: 999px; width: 34px; height: 34px; font-size: 16px; cursor: pointer; }
+  #switcher span { min-width: 260px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="switcher"><button id="prev" aria-label="previous">←</button><span id="label"></span><button id="next" aria-label="next">→</button></div>
+
+<script>
+// Each variant: name, palette, rationale, and an SVG mark drawn in a 64x64 box.
+// Colours deliberately avoid Google's four-colour palette (#4285F4 #EA4335 #FBBC05 #34A853) and fonts.
+const V = {
+  A: {
+    name: 'Horizon bands', fg: '#0f766e', bg: '#ecfdf5', dfg: '#5eead4', socialBg: 'linear-gradient(180deg,#f0fdfa 0%,#ccfbf1 100%)', socialFg: '#134e4a',
+    why: 'Three drifting fog bands resting on a solid ground line: the literal image of ground fog. Abstract, calm, monochrome teal. Risk: thin lines blur at 16px.',
+    mark: c => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="${c}" stroke-linecap="round" stroke-width="5">
+      <path d="M10 20 C18 15, 26 25, 34 20 S50 15, 54 20" opacity=".45"/>
+      <path d="M8 32 C16 27, 24 37, 32 32 S48 27, 56 32" opacity=".7"/>
+      <path d="M10 44 C18 39, 26 49, 34 44 S50 39, 54 44"/></g>
+      <rect x="6" y="52" width="52" height="5" rx="2.5" fill="${c}"/></svg>`
+  },
+  B: {
+    name: 'gf monogram tile', fg: '#ffffff', bg: '#4c1d95', dfg: '#ffffff', tile: '#6d28d9', socialBg: '#2e1065', socialFg: '#f5f3ff',
+    why: 'Lowercase "gf" in a rounded tile, with a fog wisp cutting across the bottom. Built for 16px and app icons; reads as a dev tool. Risk: monograms say little about the product.',
+    mark: c => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#6d28d9"/>
+      <text x="32" y="40" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="30" font-weight="700" fill="#fff">gf</text>
+      <path d="M6 50 C16 45, 26 55, 36 50 S54 45, 58 50" fill="none" stroke="#c4b5fd" stroke-width="4" stroke-linecap="round"/></svg>`
+  },
+  C: {
+    name: 'Grounded cloud', fg: '#334155', bg: '#f1f5f9', dfg: '#cbd5e1', socialBg: 'linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%)', socialFg: '#0f172a',
+    why: 'A cloud whose bottom is sliced flat by the ground: "cloud, but on your machine". Slate grey, friendly, readable at small sizes. Risk: cloud shapes are common in cloud tooling.',
+    mark: c => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 46 C6 46, 4 38, 10 34 C8 25, 18 20, 24 25 C27 15, 42 13, 46 24 C54 22, 60 30, 56 37 C60 40, 58 46, 54 46 Z" fill="${c}"/>
+      <rect x="4" y="50" width="56" height="5" rx="2.5" fill="${c}" opacity=".55"/></svg>`
+  },
+  D: {
+    name: 'Prompt in the fog', fg: '#e2e8f0', bg: '#0b1220', dfg: '#e2e8f0', socialBg: 'radial-gradient(circle at 30% 40%,#1e293b 0%,#020617 70%)', socialFg: '#e2e8f0',
+    why: 'A terminal prompt (>_) half-hidden in a fog band: a local, CLI-first tool. Dark-native, matches the audience. Risk: "terminal" icons are generic; weak on light backgrounds.',
+    mark: c => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="dclip"><rect width="64" height="64" rx="12"/></clipPath></defs><g clip-path="url(#dclip)"><rect width="64" height="64" fill="#0b1220"/>
+      <path d="M14 22 L26 32 L14 42" fill="none" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="30" y="38" width="18" height="6" rx="3" fill="#e2e8f0"/>
+      <path d="M2 50 C14 44, 26 56, 38 50 S58 44, 62 50 L62 64 L2 64 Z" fill="#94a3b8" opacity=".55"/></g></svg>`
+  },
+};
+const keys = Object.keys(V);
+const TAG = 'A local emulator for Google Cloud (GCP): run Cloud Storage, Pub/Sub, Cloud SQL, GKE and more on your machine, and point gcloud, OpenTofu, client SDKs and kubectl at it.';
+const svg = (v, size, color) => `<div style="width:${size}px;height:${size}px">${v.mark(color).replace('<svg ', `<svg width="${size}" height="${size}" `)}</div>`;
+
+function render(k) {
+  const v = V[k];
+  document.getElementById('app').innerHTML = `
+    <div class="notes"><b>PROTOTYPE, variant ${k}: ${v.name}.</b> ${v.why}<br>
+      Palette: mark <code>${v.fg}</code>, dark-mode mark <code>${v.dfg}</code>. No Google logo, colours or fonts; system fonts only.</div>
+
+    <h2>Favicon and small sizes</h2>
+    <div class="row">
+      ${[16, 32, 64, 128].map(s => `<div class="tile">${svg(v, s, v.fg)}${s}px</div>`).join('')}
+      ${[16, 32, 64, 128].map(s => `<div class="tile dark">${svg(v, s, v.dfg)}${s}px dark</div>`).join('')}
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="tab">${svg(v, 16, v.fg)} groundfog docs</div>
+      <div class="tab dark">${svg(v, 16, v.dfg)} groundfog docs</div>
+    </div>
+
+    <h2>README header (light and dark GitHub)</h2>
+    <div class="readme">${svg(v, 120, v.fg).replace('<div ', '<div style="margin:0 auto;width:120px;height:120px" ')}<h1>groundfog</h1><p>${TAG}</p></div>
+    <div class="readme dark" style="margin-top:12px">${svg(v, 120, v.dfg).replace('<div ', '<div style="margin:0 auto;width:120px;height:120px" ')}<h1>groundfog</h1><p>${TAG}</p></div>
+
+    <h2>Social preview, 1280×640 (shown at 50%)</h2>
+    <div class="social-wrap"><div class="social" style="background:${v.socialBg};color:${v.socialFg}">
+      ${svg(v, 260, v.socialFg === '#f5f3ff' || v.socialFg === '#e2e8f0' ? v.dfg : v.fg)}
+      <div><div class="name">groundfog</div><div class="tag">A local emulator for Google Cloud (GCP).<br>Cloud Storage, Pub/Sub, Cloud SQL, GKE and more on your machine.</div><div class="url">groundfog.dev</div></div>
+    </div></div>`;
+  document.getElementById('label').textContent = `${k} (${v.name})  ·  ${keys.indexOf(k) + 1}/${keys.length}`;
+  document.querySelector('link[rel=icon]')?.remove();
+  const l = document.createElement('link'); l.rel = 'icon'; l.href = 'data:image/svg+xml,' + encodeURIComponent(v.mark(v.fg)); document.head.appendChild(l);
+}
+function go(d) {
+  const p = new URLSearchParams(location.search); const cur = keys.includes(p.get('variant')) ? p.get('variant') : 'A';
+  const k = keys[(keys.indexOf(cur) + d + keys.length) % keys.length]; p.set('variant', k);
+  history.replaceState(null, '', '?' + p); render(k);
+}
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,[contenteditable]')) return;
+  if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1);
+});
+go(0);
+</script>
+</body>
