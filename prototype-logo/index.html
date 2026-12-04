@@ -70,6 +70,16 @@ const V = {
       <rect x="30" y="38" width="18" height="6" rx="3" fill="#e2e8f0"/>
       <path d="M2 50 C14 44, 26 56, 38 50 S58 44, 62 50 L62 64 L2 64 Z" fill="#94a3b8" opacity=".55"/></g></svg>`
   },
+  E: {
+    name: 'Chosen: A bands in a B tile', fg: '#0f766e', bg: '#ecfdf5', dfg: '#5eead4', socialBg: 'linear-gradient(180deg,#f0fdfa 0%,#ccfbf1 100%)', socialFg: '#134e4a',
+    why: 'The combination: A\'s three fog bands and ground line in white, inside B\'s rounded teal tile. The tile is used for the favicon, avatar and social card; the bare A mark is kept for the README header and the docs logo.',
+    mark: c => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#0f766e"/>
+      <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5">
+      <path d="M14 20 C20 16, 26 24, 32 20 S44 16, 50 20" opacity=".55"/>
+      <path d="M12 30 C18 26, 24 34, 32 30 S46 26, 52 30" opacity=".8"/>
+      <path d="M14 40 C20 36, 26 44, 32 40 S44 36, 50 40"/></g>
+      <rect x="11" y="47" width="42" height="5" rx="2.5" fill="#fff"/></svg>`
+  },
 };
 const keys = Object.keys(V);
 const TAG = 'A local emulator for Google Cloud (GCP): run Cloud Storage, Pub/Sub, Cloud SQL, GKE and more on your machine, and point gcloud, OpenTofu, client SDKs and kubectl at it.';
