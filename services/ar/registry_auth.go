@@ -39,10 +39,19 @@ const upstreamFetchHeader = "Gcpemu-Upstream-Fetch"
 
 var errBadCredentials = errors.New("invalid username or password")
 
-// accessTokenUsers are the Basic user names whose password is an OAuth2
-// access token (gcloud credential helper, docker-credential-gcr, manual
-// `docker login -u oauth2accesstoken`).
-var accessTokenUsers = map[string]bool{"oauth2accesstoken": true, "_token": true, "_dcgcloud_token": true}
+// accessTokenUser reports whether user is a Basic user name whose password
+// is an OAuth2 access token: oauth2accesstoken (manual `docker login`),
+// _token, _dcgcloud_token (gcloud's credential helper) and
+// _dcgcr_<version>_token (docker-credential-gcr and Trivy's Google
+// provider, #1356), whose version text must not be empty.
+func accessTokenUser(user string) bool {
+	switch user {
+	case "oauth2accesstoken", "_token", "_dcgcloud_token":
+		return true
+	}
+	const prefix, suffix = "_dcgcr_", "_token"
+	return len(user) > len(prefix)+len(suffix) && strings.HasPrefix(user, prefix) && strings.HasSuffix(user, suffix)
+}
 
 // withRegistryAuth runs before the shared middleware: it validates Basic
 // credentials and rewrites them into an equivalent Bearer token so the
@@ -120,7 +129,7 @@ func (s *Service) otherCredentials(r *http.Request, h string) error {
 // have issued is neither: it is refused as unavailable (unavailable).
 func (s *Service) basicToToken(ctx context.Context, user, pass string) (string, error) {
 	switch {
-	case accessTokenUsers[user]:
+	case accessTokenUser(user):
 		if pass == ownerToken && !isLAN(ctx) {
 			return ownerToken, nil
 		}

@@ -60,6 +60,8 @@ func TestRegistryWorkloadCallersSignIn(t *testing.T) {
 				{"none", func(*http.Request) {}},
 				{"bearer owner", func(r *http.Request) { r.Header.Set("Authorization", "Bearer owner") }},
 				{"basic owner", func(r *http.Request) { r.SetBasicAuth("oauth2accesstoken", "owner") }},
+				// #1356: docker-credential-gcr's user name.
+				{"dcgcr owner", func(r *http.Request) { r.SetBasicAuth("_dcgcr_2_0_0_token", "owner") }},
 			} {
 				resp := do(http.MethodGet, manifest, c.set)
 				if enforce && !challenged(resp) || !enforce && resp.StatusCode != http.StatusOK {
@@ -72,8 +74,10 @@ func TestRegistryWorkloadCallersSignIn(t *testing.T) {
 			if resp := do(http.MethodGet, "/v2/", func(r *http.Request) { r.Header.Set("Authorization", "Bearer owner") }); enforce && !challenged(resp) || !enforce && resp.StatusCode != http.StatusOK {
 				t.Errorf("ping with owner = %d", resp.StatusCode)
 			}
-			if resp := do(http.MethodGet, manifest, func(r *http.Request) { r.SetBasicAuth("oauth2accesstoken", tok) }); resp.StatusCode != http.StatusOK {
-				t.Errorf("manifest with an access token = %d", resp.StatusCode)
+			for _, user := range []string{"oauth2accesstoken", "_dcgcr_2_0_0_token"} {
+				if resp := do(http.MethodGet, manifest, func(r *http.Request) { r.SetBasicAuth(user, tok) }); resp.StatusCode != http.StatusOK {
+					t.Errorf("manifest with an access token as %s = %d", user, resp.StatusCode)
+				}
 			}
 			// A mirror pull needs no credentials: an invalid upstream host is
 			// answered as such, not challenged.
@@ -108,13 +112,15 @@ func TestRegistryWorkloadCallersSignIn(t *testing.T) {
 					t.Errorf("token, %s = %d %q", c.name, resp.StatusCode, got.Token)
 				}
 			}
-			resp, err := http.PostForm(base+"/v2/token", url.Values{"grant_type": {"password"}, "username": {"oauth2accesstoken"}, "password": {tok}})
-			if err != nil {
-				t.Fatal(err)
-			}
-			resp.Body.Close()
-			if resp.StatusCode != http.StatusOK {
-				t.Errorf("password grant with an access token = %d", resp.StatusCode)
+			for _, user := range []string{"oauth2accesstoken", "_dcgcr_2_0_0_token"} {
+				resp, err := http.PostForm(base+"/v2/token", url.Values{"grant_type": {"password"}, "username": {user}, "password": {tok}})
+				if err != nil {
+					t.Fatal(err)
+				}
+				resp.Body.Close()
+				if resp.StatusCode != http.StatusOK {
+					t.Errorf("password grant with an access token as %s = %d", user, resp.StatusCode)
+				}
 			}
 		})
 	}
