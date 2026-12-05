@@ -60,12 +60,12 @@
 // Clients are challenged with "WWW-Authenticate: Bearer realm=<host>/v2/token"
 // like the real service. The token endpoint and every registry request
 // accept Basic credentials "oauth2accesstoken:<emulator access token>" (also
-// the "_token" and "_dcgcloud_token" user names) and "_json_key:<service
-// account key JSON>" (verified against the iam service's public keys), and
-// Bearer emulator tokens. Anonymous access is allowed when IAM is off or in
-// audit mode; in enforce mode credentials are required and
-// artifactregistry.repositories.downloadArtifacts / uploadArtifacts /
-// deleteArtifacts are checked on the repository. The --ar-bind listeners
+// the "_token", "_dcgcloud_token" and "_dcgcr_<version>_token" user names)
+// and "_json_key:<service account key JSON>" (verified against the iam
+// service's public keys), and Bearer emulator tokens. Anonymous access is
+// allowed when IAM is off or in audit mode; in enforce mode credentials are
+// required and artifactregistry.repositories.downloadArtifacts /
+// uploadArtifacts / deleteArtifacts are checked on the repository. The --ar-bind listeners
 // (lan.go) serve TLS and always require credentials.
 package ar
 

@@ -11,8 +11,10 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"testing"
 
+	"cloud.google.com/go/iam/apiv1/iampb"
 	"github.com/google/go-containerregistry/pkg/authn"
 	"github.com/google/go-containerregistry/pkg/v1/random"
 	"github.com/google/go-containerregistry/pkg/v1/remote"
@@ -33,7 +35,8 @@ func TestRegistryDefaultPrincipalByListener(t *testing.T) {
 			e := start(t, emutest.WithIAMMode(mode), emutest.WithConfig(func(c *config.Config) { c.ARBind = []string{"127.0.0.1"} }))
 			e.createRepo(testLoc, "images")
 			img, _ := random.Image(128, 1)
-			if err := remote.Write(e.ref(testProject+"/images/app:v1"), img, remote.WithAuth(&authn.Basic{Username: "oauth2accesstoken", Password: e.accessToken()})); err != nil {
+			tok := e.accessToken()
+			if err := remote.Write(e.ref(testProject+"/images/app:v1"), img, remote.WithAuth(&authn.Basic{Username: "oauth2accesstoken", Password: tok})); err != nil {
 				t.Fatalf("push with an access token: %v", err)
 			}
 			lan := e.inst.Endpoint("ar-lan")
@@ -49,14 +52,18 @@ func TestRegistryDefaultPrincipalByListener(t *testing.T) {
 			creds := []struct {
 				name string
 				set  func(*http.Request)
-				// ok on loopback; every credential is refused on a LAN listener.
-				ok bool
+				// ok on loopback; on a LAN listener only lanOK is.
+				ok, lanOK bool
 			}{
-				{"none", func(*http.Request) {}, true},
-				{"bearer owner", func(r *http.Request) { r.Header.Set("Authorization", "Bearer owner") }, true},
-				{"basic owner", func(r *http.Request) { r.SetBasicAuth("oauth2accesstoken", "owner") }, true},
-				{"unknown bearer", func(r *http.Request) { r.Header.Set("Authorization", "Bearer not-a-token") }, mode != config.IAMEnforce},
-				{"unknown basic", func(r *http.Request) { r.SetBasicAuth("oauth2accesstoken", "not-a-token") }, mode != config.IAMEnforce},
+				{"none", func(*http.Request) {}, true, false},
+				{"bearer owner", func(r *http.Request) { r.Header.Set("Authorization", "Bearer owner") }, true, false},
+				{"basic owner", func(r *http.Request) { r.SetBasicAuth("oauth2accesstoken", "owner") }, true, false},
+				{"unknown bearer", func(r *http.Request) { r.Header.Set("Authorization", "Bearer not-a-token") }, mode != config.IAMEnforce, false},
+				{"unknown basic", func(r *http.Request) { r.SetBasicAuth("oauth2accesstoken", "not-a-token") }, mode != config.IAMEnforce, false},
+				// #1356: docker-credential-gcr's user name.
+				{"dcgcr access token", func(r *http.Request) { r.SetBasicAuth("_dcgcr_2_0_0_token", tok) }, true, true},
+				{"dcgcr owner", func(r *http.Request) { r.SetBasicAuth("_dcgcr_2_0_0_token", "owner") }, true, false},
+				{"unknown dcgcr", func(r *http.Request) { r.SetBasicAuth("_dcgcr_2_0_0_token", "not-a-token") }, mode != config.IAMEnforce, false},
 			}
 			for _, l := range listeners {
 				for _, c := range creds {
@@ -69,7 +76,7 @@ func TestRegistryDefaultPrincipalByListener(t *testing.T) {
 					}
 					resp.Body.Close()
 					want := http.StatusUnauthorized
-					if c.ok && !l.lan {
+					if l.lan && c.lanOK || !l.lan && c.ok {
 						want = http.StatusOK
 					}
 					if resp.StatusCode != want {
@@ -231,11 +238,17 @@ func TestRegistryEnforceWithoutCredentials(t *testing.T) {
 // emulator's IAM, which authenticates on every listener.
 func (e *env) accessToken() string {
 	e.t.Helper()
+	return e.accessTokenFor(e.inst.Internal().Config.DefaultPrincipal)
+}
+
+// accessTokenFor is an access token for principal p from the emulator's IAM.
+func (e *env) accessTokenFor(p string) string {
+	e.t.Helper()
 	svc, ok := e.inst.Internal().Env.Lookup("iam")
 	if !ok {
 		e.t.Fatal("iam service not running")
 	}
-	tok, _, err := svc.(emu.ServiceAccountKeys).AccessToken(e.ctx, emu.Principal(e.inst.Internal().Config.DefaultPrincipal))
+	tok, _, err := svc.(emu.ServiceAccountKeys).AccessToken(e.ctx, emu.Principal(p))
 	if err != nil {
 		e.t.Fatal(err)
 	}
@@ -411,4 +424,156 @@ func TestRegistryUnparseableCredentials(t *testing.T) {
 			}
 		})
 	}
+}
+
+// #1356: docker-credential-gcr and Trivy's Google provider send the Basic
+// user name _dcgcr_<version>_token, whose password is an access token as
+// with oauth2accesstoken: at the token endpoint (GET and the password
+// grant) and on direct registry requests, a valid token names its
+// principal, which IAM then checks; the owner token is the Default
+// principal; an unknown token has failed. Names that only look close,
+// _dcgcr_token (no version) among them, keep failing.
+func TestRegistryDcgcrUsername(t *testing.T) {
+	for _, mode := range []string{config.IAMOff, config.IAMAudit, config.IAMEnforce} {
+		t.Run(mode, func(t *testing.T) {
+			var log lockedBuffer
+			e := start(t, emutest.WithIAMMode(mode), emutest.WithLogOutput(&log))
+			e.createRepo(testLoc, "images")
+			img, _ := random.Image(128, 1)
+			if err := remote.Write(e.ref(testProject+"/images/app:v1"), img); err != nil {
+				t.Fatalf("push: %v", err)
+			}
+			layers, _ := img.Layers()
+			digest, _ := layers[0].Digest()
+			enforce := mode == config.IAMEnforce
+			def := e.inst.Internal().Config.DefaultPrincipal
+			reader := "user:reader@example.com"
+			nobody := "serviceAccount:nobody@" + testProject + ".iam.gserviceaccount.com"
+			res := "projects/" + testProject + "/locations/" + testLoc + "/repositories/images"
+			if _, err := e.c.SetIamPolicy(e.ctx, &iampb.SetIamPolicyRequest{Resource: res, Policy: &iampb.Policy{
+				Bindings: []*iampb.Binding{{Role: "roles/artifactregistry.reader", Members: []string{reader}}},
+			}}); err != nil {
+				t.Fatal(err)
+			}
+			readerTok, nobodyTok := e.accessTokenFor(reader), e.accessTokenFor(nobody)
+			base := "http://" + e.registry()
+			manifest := "/v2/" + testProject + "/images/app/manifests/v1"
+			blob := "/v2/" + testProject + "/images/app/blobs/" + digest.String()
+
+			// get answers a registry read's status and the principal the
+			// request log names for it.
+			get := func(path string, set func(*http.Request)) (int, string) {
+				t.Helper()
+				e.inst.Internal().Log.Clear()
+				req, _ := http.NewRequest(http.MethodGet, base+path, nil)
+				req.Header.Set("Accept", "application/vnd.docker.distribution.manifest.v2+json")
+				set(req)
+				resp, err := http.DefaultClient.Do(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				resp.Body.Close()
+				var principal string
+				for _, en := range e.inst.Internal().Log.Entries("ar") {
+					if strings.Contains(en.Method, path) {
+						principal = en.Principal
+					}
+				}
+				return resp.StatusCode, principal
+			}
+			basic := func(user, pass string) func(*http.Request) {
+				return func(r *http.Request) { r.SetBasicAuth(user, pass) }
+			}
+			bearer := func(tok string) func(*http.Request) {
+				return func(r *http.Request) { r.Header.Set("Authorization", "Bearer "+tok) }
+			}
+			// token answers the token endpoint's status and token.
+			token := func(do func() (*http.Response, error)) (int, string) {
+				t.Helper()
+				resp, err := do()
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer resp.Body.Close()
+				var got struct{ Token string }
+				_ = json.NewDecoder(resp.Body).Decode(&got)
+				return resp.StatusCode, got.Token
+			}
+			// wantReads checks that a manifest and a blob read with set are
+			// answered want and name principal.
+			wantReads := func(what string, set func(*http.Request), want int, principal string) {
+				t.Helper()
+				for _, p := range []string{manifest, blob} {
+					if code, got := get(p, set); code != want || want == http.StatusOK && got != principal {
+						t.Errorf("%s: GET %s = %d as %q, want %d as %q", what, p, code, got, want, principal)
+					}
+				}
+			}
+
+			for _, user := range []string{"_dcgcr_2_0_0_token", "_dcgcr_1_5_0_token"} {
+				scope := "?scope=repository:" + testProject + "/images/app:pull"
+				code, tok := token(func() (*http.Response, error) {
+					req, _ := http.NewRequest(http.MethodGet, base+"/v2/token"+scope, nil)
+					req.SetBasicAuth(user, readerTok)
+					return http.DefaultClient.Do(req)
+				})
+				if code != http.StatusOK || tok == "" {
+					t.Fatalf("%s: GET token = %d %q", user, code, tok)
+				}
+				wantReads(user+": registry token from GET", bearer(tok), http.StatusOK, reader)
+				code, tok = token(func() (*http.Response, error) {
+					return http.PostForm(base+"/v2/token", url.Values{"grant_type": {"password"}, "username": {user}, "password": {readerTok}})
+				})
+				if code != http.StatusOK || tok == "" {
+					t.Fatalf("%s: password grant = %d %q", user, code, tok)
+				}
+				wantReads(user+": registry token from the password grant", bearer(tok), http.StatusOK, reader)
+				wantReads(user+": direct", basic(user, readerTok), http.StatusOK, reader)
+				wantReads(user+": owner", basic(user, "owner"), http.StatusOK, def)
+				if enforce {
+					wantReads(user+": unknown token", basic(user, "not-a-token"), http.StatusUnauthorized, "")
+					wantReads(user+": no role", basic(user, nobodyTok), http.StatusForbidden, "")
+					if code, _ := token(func() (*http.Response, error) {
+						return http.PostForm(base+"/v2/token", url.Values{"grant_type": {"password"}, "username": {user}, "password": {"not-a-token"}})
+					}); code != http.StatusUnauthorized {
+						t.Errorf("%s: password grant with an unknown token = %d, want 401", user, code)
+					}
+				} else {
+					wantReads(user+": unknown token", basic(user, "not-a-token"), http.StatusOK, def)
+				}
+			}
+			if mode == config.IAMAudit {
+				if l := log.String(); strings.Contains(l, "would refuse") || strings.Contains(l, "would deny") {
+					t.Errorf("audit logged a would-be refusal of a permitted pull:\n%s", l)
+				}
+			}
+
+			// Look-alikes are failed Credentials, as any other user name.
+			for _, user := range []string{"_dcgcr_", "_dcgcr_token", "_dcgcr__token", "dcgcr_2_0_0_token", "_dcgcr_2_0_0_tokens", "x_dcgcr_2_0_0_token"} {
+				if enforce {
+					wantReads(user, basic(user, readerTok), http.StatusUnauthorized, "")
+				} else {
+					wantReads(user, basic(user, readerTok), http.StatusOK, def)
+				}
+			}
+		})
+	}
+}
+
+// lockedBuffer is a strings.Builder safe for concurrent use.
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf strings.Builder
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
 }
