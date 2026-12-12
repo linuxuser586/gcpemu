@@ -1,8 +1,11 @@
 # #1310: what CodeQL analyses. Committed bundles and generated code would
-# report findings in code nobody edits by hand, and the e2e harnesses are
+# report findings in code nobody edits by hand (the console's bundle, the
+# docs site's build and Astro's generated types), and the e2e harnesses are
 # test code that never ships: an e2e app that fetches any URL is the test.
 paths-ignore:
   - console/dist
+  - site/dist
+  - site/.astro
   - "**/node_modules"
   - "**/*.gen.ts"
   - e2e
