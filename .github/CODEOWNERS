@@ -1,0 +1,3 @@
+# Requests a maintainer's review on every pull request. Code-owner review is
+# not required while there is one maintainer; see GOVERNANCE.md.
+* @groundfog-dev/maintainers
