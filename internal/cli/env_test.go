@@ -50,7 +50,7 @@ func TestWriteEnvPowerShell(t *testing.T) {
 	}
 }
 
-// TestPowerShellLoadsEnv loads writeEnv's output the way the README says,
+// TestPowerShellLoadsEnv loads writeEnv's output the way the docs site says,
 // with Out-String | Invoke-Expression, in every PowerShell on PATH, and
 // checks each variable comes back unchanged.
 func TestPowerShellLoadsEnv(t *testing.T) {
@@ -72,7 +72,7 @@ func TestPowerShellLoadsEnv(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Read the file as UTF-8, since 5.1 decodes a native program's piped
-	// output in the OEM code page (a README note covers that), and print
+	// output in the OEM code page (a docs site note covers that), and print
 	// each value as base64 so the console encoding can't change it.
 	var script strings.Builder
 	script.WriteString("$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'\n")

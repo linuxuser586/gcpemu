@@ -20,7 +20,7 @@ var canaryHosts = []string{"storage.googleapis.com", "pubsub.groundfog.invalid"}
 // testFlows covers #601 (IF-008): the Python and Node Cloud Storage and
 // Pub/Sub libraries write, read, list and delete an object and publish
 // and stream-pull a message, configured only by `groundfog env` and the
-// scheme its STORAGE_EMULATOR_HOST leaves out (see the README). Both run
+// scheme its STORAGE_EMULATOR_HOST leaves out (see the docs site). Both run
 // behind the Escape guard, and each has a canary: with the emulator
 // variables removed, the guard must see the requests, so a library that
 // ignored the proxy can't pass.

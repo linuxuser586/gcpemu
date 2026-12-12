@@ -703,7 +703,7 @@ func TestClients(t *testing.T) {
 		}
 		// A static --token is in Google's universe, so the proxy refuses it
 		// under GOOGLE_CLOUD_UNIVERSE_DOMAIN, and --universe-domain cannot
-		// go with --sqladmin-api-endpoint: the README says to unset it.
+		// go with --sqladmin-api-endpoint: the docs site says to unset it.
 		withProxy(withEnv(e.env, nil, "GOOGLE_CLOUD_UNIVERSE_DOMAIN"), []string{"--token", "owner"}, func(p int) {
 			if got := psql(fmt.Sprintf("host=127.0.0.1 port=%d user=postgres dbname=appdb sslmode=disable", p), "rootpw", "select current_user"); got != "postgres" {
 				t.Fatalf("via the auth proxy: %q", got)

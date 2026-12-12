@@ -151,8 +151,8 @@ identity, and get no further pushes.
 
 `groundfog.dev` is the Go module path, so `go get groundfog.dev/...` works only while the
 site's root page and 404 page serve its `go-import` tag (#1298). The `site` workflow
-(`.github/workflows/site.yml`) deploys `site/` to GitHub Pages at each release tag that is not a
-prerelease, then checks `groundfog.dev/?go-get=1` and a missing page for the tag. It runs only
+(`.github/workflows/site.yml`) builds the docs site in `site/` (Astro Starlight, #1326) and
+deploys it to GitHub Pages at each release tag that is not a prerelease, then checks `groundfog.dev/?go-get=1` and a missing page for the tag. It runs only
 when the repository is owned by `groundfog-dev`: the domain is verified at that organization
 (`groundfog-dev` → Settings → Pages), and GitHub lets only the verifying owner's repositories
 publish to it, so a fork's tags skip the site.
@@ -170,7 +170,10 @@ Set up once, before the first groundfog release:
    yet, and wait for its verify job to pass. A tag's site deploy runs beside its release, so
    the tag must already be served when the first groundfog release goes out.
 
-After that, a manual run with `ref` empty redeploys the latest release tag. Once `go.mod` declares
+After that, a manual run with `ref` empty redeploys the latest release tag. A tag from before
+#1326 holds the old static `site/`, which the workflow deploys as it is. Starlight puts the
+`go-import` tag in every page's head; `TestSiteServesGoImport` checks the config, and CI's `site`
+job builds the site and checks `site/dist`. Once `go.mod` declares
 `module groundfog.dev`, the verify job also runs `go list -m groundfog.dev@latest`.
 
 ## Pre-release host checks
@@ -209,7 +212,7 @@ the Reference stack. `just prerelease` builds `bin/groundfog` and asks for your 
 
 1. **Reference stack:** `just e2e`. The Reference stack and the Containerized Instance tests pass,
    and the Reference stack finishes within its 10-minute budget. See "Reference stack (SRS 11.2)"
-   in the README.
+   in [the acceptance suites page](../site/src/content/docs/project/acceptance-suites.md).
 2. **Two Cloud SQL instances at once:** with the loopback aliases installed (and taken out again
    if the check added them), the instances' `PRIMARY` addresses are different `127.0.0.x`, and
    connections to both on port 5432 answer `select 1` while both are open.
@@ -218,7 +221,8 @@ the Reference stack. `just prerelease` builds `bin/groundfog` and asks for your 
 4. **VLAN (8021q) support:** the Translated network tests pass on a runtime with VLAN support. On
    one without it they fail with an error that names the runtime and says it has no VLAN
    support, and the check passes too. Any other failure, or a skip, fails the check. The result
-   and the runtime's version go into the runtime table under "Container runtime" in the README.
+   and the runtime's version go into the runtime table of
+   [the container runtime page](../site/src/content/docs/guides/running/container-runtime.md).
    Commit that change before tagging.
 5. **Host attachment:** see below.
 6. **Resolver routes:** see below. The names resolve through `dscacheutil -q host -a name`, and
@@ -332,7 +336,7 @@ an issue for that runtime.
 
 ### What stays manual
 
-Installing the runtimes, and committing the README's runtime table.
+Installing the runtimes, and committing the container runtime page's runtime table.
 
 ## Security advisories
 

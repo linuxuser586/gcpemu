@@ -99,7 +99,7 @@ and a refresh updates them:
   `e2e/sonobuoy_test.go`, `e2e/autopilot_test.go` and `internal/sonobuoytest`: versions in tests
   and examples in comments, when the named version is gone.
 - Code comments that name a version as an example.
-- README, "GKE sizing": the version the figures were measured on. Change it only when you measure
+- The docs site's GKE sizing page (`site/src/content/docs/guides/kubernetes/gke-sizing.md`): the version the figures were measured on. Change it only when you measure
   again.
 
 Console test fixtures are UI data; leave them alone.

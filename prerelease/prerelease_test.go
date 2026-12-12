@@ -378,7 +378,8 @@ func runtimeVersion(rt string) string {
 	return "engine " + strings.TrimSpace(string(out))
 }
 
-// tableRow is the row of README.md's runtime table for docker context
+// tableRow is the row of the container runtime page's runtime table
+// (site/src/content/docs/guides/running/container-runtime.md) for docker context
 // rt, or "" when it has none.
 func tableRow(rt string) string {
 	switch {

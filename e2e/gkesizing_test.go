@@ -25,7 +25,7 @@ import (
 )
 
 // TestGKESizing measures what an Autopilot cluster's containers use on the
-// Runtime machine, for the README's GKE sizing table (#1069). It is not an
+// Runtime machine, for the docs site's GKE sizing table (#1069). It is not an
 // acceptance test: it asserts only that the cluster gets to each step,
 // and logs a table. `just gke-sizing` runs it; GROUNDFOG_GKE_SIZING_NODES
 // sets the larger node count (default 5, at least 4).
@@ -309,7 +309,7 @@ func sizingSample(t *testing.T, inst *emutest.Instance, cli, label string, nodes
 	return p
 }
 
-// sizingTable is the README table: the Cluster server's figures, the
+// sizingTable is the GKE sizing page's table: the Cluster server's figures, the
 // first node's, and each further node's, the difference between the
 // N-node and 1-node phases divided by N-1.
 func sizingTable(idle1, load1, idleN, loadN sizingPhase) string {

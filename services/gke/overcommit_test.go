@@ -127,7 +127,7 @@ func TestOvercommitWarnsOnceEachCrossing(t *testing.T) {
 	createRunning(t, a, parent, &containerpb.Cluster{Name: "c2", NodePools: pool(1)})
 	want("c1 and c2", 1, overcommit{EstimateBytes: 4608 * mib, Nodes: 4, Overcommitted: true})
 	l := logs.String()
-	for _, w := range []string{"nodes=4", "clusters=2", `estimate="4.50 GiB"`, `machine="4.00 GiB"`, "GKE sizing", "not refused"} {
+	for _, w := range []string{"nodes=4", "clusters=2", `estimate="4.50 GiB"`, `machine="4.00 GiB"`, "https://groundfog.dev/guides/kubernetes/gke-sizing/", "not refused"} {
 		if !strings.Contains(l, w) {
 			t.Errorf("warning lacks %q:\n%s", w, l)
 		}

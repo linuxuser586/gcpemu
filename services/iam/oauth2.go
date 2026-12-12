@@ -213,7 +213,7 @@ const gcloudADCClientID = "764086051850-6qr4p6gpi6hn506pt8ejuq83di341hur.apps.go
 // foreignRefreshMessage explains why a Google-issued refresh token is refused.
 const foreignRefreshMessage = "this refresh token was issued by Google, not by groundfog: these are Foreign credentials " +
 	"(such as gcloud's application-default login) and the emulator does not accept them. " +
-	"Use an emulator key or `groundfog env`; see \"Foreign credentials\" in the groundfog README"
+	"Use an emulator key or `groundfog env`; see \"Foreign credentials\" at https://groundfog.dev/guides/networking/gcloud-and-client-libraries/#foreign-credentials"
 
 // googleIssued reports whether a refresh token grant carries Foreign
 // credentials: a Google refresh token ("1//…") or gcloud's ADC client. In

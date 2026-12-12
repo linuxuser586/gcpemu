@@ -9,9 +9,10 @@ import (
 )
 
 // The memory a Runtime machine needs for an Instance's GKE clusters, as the
-// README's "GKE sizing" section states it: C × 768 MiB + N × 256 MiB + 2 GiB
-// for C clusters with N nodes in all, before the pods (#1069, #1070). Keep
-// them equal to that section.
+// docs site's GKE sizing page (site/src/content/docs/guides/kubernetes/
+// gke-sizing.md) states it: C × 768 MiB + N × 256 MiB + 2 GiB for C
+// clusters with N nodes in all, before the pods (#1069, #1070). Keep them
+// equal to that page.
 const (
 	// clusterBytes covers a Cluster server and the system pods only its
 	// first node runs.
@@ -26,7 +27,7 @@ const (
 // overcommit is the "gke.overcommit" report of GET /_emu/v1/info (#1070).
 type overcommit struct {
 	// EstimateBytes is the memory the Instance's GKE clusters need by the
-	// README's formula.
+	// GKE sizing page's formula.
 	EstimateBytes int64 `json:"estimateBytes"`
 	// MachineBytes is the memory the runtime reports for its own machine.
 	MachineBytes int64 `json:"machineBytes"`
@@ -36,7 +37,7 @@ type overcommit struct {
 	Overcommitted bool `json:"overcommitted"`
 }
 
-// estimateBytes is the README formula for clusters clusters with nodes
+// estimateBytes is the GKE sizing formula for clusters clusters with nodes
 // nodes in all.
 func estimateBytes(clusters, nodes int) int64 {
 	return int64(clusters)*clusterBytes + int64(nodes)*nodeBytes + headroomBytes
@@ -73,7 +74,7 @@ func (s *Service) reestimate(ctx context.Context) {
 	r.Overcommitted = r.EstimateBytes > r.MachineBytes
 	s.oc = r
 	if r.Overcommitted && !was {
-		s.env.Log.Warn("gke: the Instance's GKE nodes overcommit the Runtime machine's memory; nodes are not refused, but containers may be OOM-killed (see README \"GKE sizing\")",
+		s.env.Log.Warn("gke: the Instance's GKE nodes overcommit the Runtime machine's memory; nodes are not refused, but containers may be OOM-killed (see https://groundfog.dev/guides/kubernetes/gke-sizing/)",
 			"estimate", inGiB(r.EstimateBytes), "machine", inGiB(r.MachineBytes), "nodes", nodes, "clusters", clusters)
 	}
 }
