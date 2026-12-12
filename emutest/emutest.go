@@ -1,11 +1,3 @@
-// Package emutest starts an in-process groundfog instance for Go tests
-// (FR-CI-009). Every port is allocated dynamically and state is ephemeral
-// unless WithDataDir says otherwise.
-//
-// Start runs an Instance for one test; New and Close run one for a whole
-// package, from TestMain. An Instance hands out client options for any
-// Google client library (GRPCOptions, HTTPOptions) and ready-made Cloud
-// Storage and Pub/Sub clients (Storage, PubSub).
 package emutest
 
 import (
