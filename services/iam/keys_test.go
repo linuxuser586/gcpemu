@@ -298,7 +298,7 @@ func TestRefreshTokenGrantForeign(t *testing.T) {
 			}
 			desc, _ := out["error_description"].(string)
 			if resp.StatusCode != http.StatusBadRequest || out["error"] != "invalid_grant" ||
-				!strings.Contains(desc, "Foreign credentials") || !strings.Contains(desc, "README") {
+				!strings.Contains(desc, "Foreign credentials") || !strings.Contains(desc, "https://groundfog.dev/guides/networking/gcloud-and-client-libraries/#foreign-credentials") {
 				t.Fatalf("status %d: %v", resp.StatusCode, out)
 			}
 		})

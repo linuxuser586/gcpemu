@@ -62,7 +62,7 @@ func runDoctor([]string) error {
 	if err != nil {
 		return err
 	}
-	const consoleRecipes = "(just console, console-e2e, release)"
+	const consoleRecipes = "(just console, console-e2e, release, site, site-dev)"
 	if have, err := output("", "node", "--version"); err != nil {
 		warn("node: not found, need >= " + needNode + " " + consoleRecipes + "; install: https://nodejs.org")
 	} else if versionAtLeast(strings.TrimPrefix(have, "v"), needNode) {

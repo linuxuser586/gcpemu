@@ -1,0 +1,18 @@
+/* The brand's teal (docs/brand/): #0f766e on light, #5eead4 on dark. */
+:root {
+  --sl-color-accent-low: #134e4a;
+  --sl-color-accent: #0d9488;
+  --sl-color-accent-high: #5eead4;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-high: #134e4a;
+  --sl-color-accent: #0f766e;
+  --sl-color-accent-low: #ccfbf1;
+}
+
+.trademark {
+  margin-top: 2rem;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+}

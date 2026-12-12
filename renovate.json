@@ -36,7 +36,6 @@
       "customType": "regex",
       "managerFilePatterns": [
         "Dockerfile",
-        "README.md",
         "compat/builds_test.go",
         "compat/clients_test.go",
         "compat/sdk/buildgo/main.go",
@@ -53,7 +52,8 @@
         "services/build/helpers_test.go",
         "services/compute/vpc.go",
         "services/gke/addrheld_test.go",
-        "services/gke/publicendpoint_test.go"
+        "services/gke/publicendpoint_test.go",
+        "site/src/content/docs/guides/running/container-image.md"
       ],
       "matchStrings": ["(?:[^\\w./-]|docker\\.io/library/)busybox:(?<currentValue>\\d+\\.\\d+(?:\\.\\d+)?)"],
       "depNameTemplate": "busybox",
@@ -62,7 +62,11 @@
     {
       "description": "docker:*-dind, the Cloud Build daemon of an Instance.",
       "customType": "regex",
-      "managerFilePatterns": ["README.md", "services/build/daemon.go", "services/build/daemon_test.go"],
+      "managerFilePatterns": [
+        "services/build/daemon.go",
+        "services/build/daemon_test.go",
+        "site/src/content/docs/guides/products/cloud-build.md"
+      ],
       "matchStrings": ["[^\\w./-]docker:(?<currentValue>\\d+\\.\\d+\\.\\d+-dind)"],
       "depNameTemplate": "docker",
       "datasourceTemplate": "docker"
@@ -192,6 +196,13 @@
       "matchFileNames": ["console/**"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "console packages"
+    },
+    {
+      "description": "The docs site's packages and its Node version (#1326): patch and minor updates in one PR. Only npm and nvm: the helper images its pages name go with their own updates.",
+      "matchManagers": ["npm", "nvm"],
+      "matchFileNames": ["site/**"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "site packages"
     },
     {
       "description": "The compat suite's Maven POM: patch and minor updates in one PR.",

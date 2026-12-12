@@ -9,7 +9,8 @@
 //
 // It needs a container runtime, OpenTofu (tofu) on PATH and, for steps 2
 // and later, internet access (GROUNDFOG_NET_TESTS=1) to download Helm, the
-// Istio release (for its charts) and the Istio images. See README.md ("Reference stack").
+// Istio release (for its charts) and the Istio images. See "Reference stack"
+// in site/src/content/docs/project/acceptance-suites.md.
 //
 // TestAutopilot is the SRS 11.4 Autopilot acceptance test: an Autopilot
 // cluster from the autopilot/ module at each supported minor passes
@@ -19,8 +20,9 @@
 //
 // TestGKESizing is a measurement, not an acceptance test: it samples an
 // Autopilot cluster's Cluster server and nodes with docker stats, idle and
-// under load, at 1 node and at more, and logs the table in README.md ("GKE
-// sizing"). It runs only under GROUNDFOG_GKE_SIZING=1; `just gke-sizing` runs it.
+// under load, at 1 node and at more, and logs the table in
+// site/src/content/docs/guides/kubernetes/gke-sizing.md. It runs only under
+// GROUNDFOG_GKE_SIZING=1; `just gke-sizing` runs it.
 //
 // TestContainerizedLBIngress runs the emulator as its OCI image, with the
 // host's Docker socket, and checks that the host reaches GKE LoadBalancer

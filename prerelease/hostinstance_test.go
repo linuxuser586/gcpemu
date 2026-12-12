@@ -333,16 +333,20 @@ func hostLoadBalancer(t *testing.T, ctx context.Context) {
 	getBody(t, "http://"+addr+"/", "Welcome to nginx")
 }
 
+// runtimePage is the docs site page whose runtime table records each
+// runtime's VLAN (8021q) support.
+const runtimePage = "site/src/content/docs/guides/running/container-runtime.md"
+
 // vlanTests make a Translated network, which needs VLAN (8021q) support.
 var vlanTests = []string{"TestEgressThroughNATTranslated", "TestTranslatedNetworkSurvivesRestart"}
 
 // vlan is macOS step 4: it runs the Translated network tests, which pass
 // on a runtime with VLAN support and fail on one without it with an error
-// naming the runtime, and records which in README.md's runtime table.
+// naming the runtime, and records which in the container runtime page's table.
 func vlan(t *testing.T, ctx context.Context, rt string) {
 	row := tableRow(rt)
 	if row == "" {
-		t.Logf("README.md's runtime table has no row for %s; the result is not recorded there", rt)
+		t.Logf("the container runtime page's table has no row for %s; the result is not recorded there", rt)
 	}
 	runs, out := goTests(ctx, vlanTests, "./services/compute")
 	supported := true
@@ -371,13 +375,13 @@ func vlan(t *testing.T, ctx context.Context, rt string) {
 	cell += " (" + v + ")"
 	t.Logf("%s: VLAN (8021q) %s", rt, cell)
 	if row != "" {
-		if err := setTableRow(filepath.Join(repo, "README.md"), row, cell); err != nil {
+		if err := setTableRow(filepath.Join(repo, runtimePage), row, cell); err != nil {
 			t.Fatal(err)
 		}
 	}
 }
 
-// setTableRow sets the VLAN cell of row in README.md's runtime table.
+// setTableRow sets the VLAN cell of row in the container runtime page's table.
 func setTableRow(path, row, cell string) error {
 	b, err := os.ReadFile(path)
 	if err != nil {

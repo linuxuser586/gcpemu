@@ -59,7 +59,7 @@ func javaEnv(t *testing.T, e *emulator, env []string) []string {
 // testJava covers #602 (IF-008): the Java Storage and Pub/Sub libraries
 // with only the variables `groundfog env` prints. The Storage library gzips
 // its request bodies, which the Instance decodes. Pub/Sub over the
-// emulator's plaintext channel names Google's universe, which the README
+// emulator's plaintext channel names Google's universe, which the docs site
 // documents.
 func testJava(t *testing.T, e *emulator) {
 	java, cp := javaProbe(t)

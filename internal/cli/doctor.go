@@ -1131,7 +1131,7 @@ func checkCATrust(out io.Writer, instance string, pemBytes []byte, inContainer b
 	if inContainer {
 		fmt.Fprintln(out, "[--  ] Instance CA trust is the host's in a container: on the host, not in the container, run "+
 			"`docker exec CONTAINER /groundfog ca print > groundfog-ca.pem` and `groundfog --instance container ca install --cert groundfog-ca.pem` "+
-			"(README: \"Trusting the CA on the host\")")
+			"(see https://groundfog.dev/guides/running/container-image/#trusting-the-ca-on-the-host)")
 		return
 	}
 	block, _ := pem.Decode(pemBytes)

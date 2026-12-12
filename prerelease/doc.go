@@ -15,7 +15,8 @@
 // its command line, so the suite can be worked on there) each runtime
 // runs the Reference stack (`just e2e`), two Cloud SQL instances at once over
 // loopback aliases, a GKE LoadBalancer Service from the host and the VLAN
-// (8021q) check, whose result goes into README.md's runtime table. On
+// (8021q) check, whose result goes into the container runtime page's runtime table
+// (site/src/content/docs/guides/running/container-runtime.md). On
 // Windows each runtime runs the release's image as a Containerized
 // Instance and reaches Cloud SQL, a GKE LoadBalancer Service and a
 // forwarding rule from the host. On both, each runtime then runs the

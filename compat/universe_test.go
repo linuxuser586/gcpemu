@@ -161,7 +161,7 @@ func expectProbe(t *testing.T, got map[string]string, name, want string) {
 
 // testUniverse covers #215: emulator keys and GOOGLE_CLOUD_UNIVERSE_DOMAIN
 // put gcloud and the client libraries in the Invalid universe. The probes
-// pin down the per-library behaviour the README documents. It also covers
+// pin down the per-library behaviour the docs site documents. It also covers
 // #244: the metadata server puts host processes in the Invalid universe,
 // so Python google-auth skips its Regional Access Boundary lookup.
 func testUniverse(t *testing.T, e *emulator) {
@@ -252,7 +252,7 @@ func testUniverse(t *testing.T, e *emulator) {
 		}{
 			// The shell set "always" before `eval "$(groundfog env)"`.
 			{"groundfog-env", "never", noOverride},
-			// The shell set it after: the gap the README documents.
+			// The shell set it after: the gap the docs site documents.
 			{"always", "always", "pubsub.mtls.googleapis.com"},
 		} {
 			env := withEnv(e.env, map[string]string{"GOOGLE_API_USE_MTLS_ENDPOINT": c.mode}, "PUBSUB_EMULATOR_HOST")

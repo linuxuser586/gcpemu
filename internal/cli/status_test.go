@@ -155,7 +155,7 @@ func TestStatusGKEOvercommit(t *testing.T) {
 		name, overcommit, want string
 	}{
 		{"overcommitted", over, "gke      node limit 5\n" +
-			"gke      overcommitted: 4 nodes need about 4.50 GiB, the Runtime machine has 4.00 GiB (README \"GKE sizing\"); nodes are not refused\n" +
+			"gke      overcommitted: 4 nodes need about 4.50 GiB, the Runtime machine has 4.00 GiB (see https://groundfog.dev/guides/kubernetes/gke-sizing/); nodes are not refused\n" +
 			"containers:"},
 		{"within", within, "gke      node limit 5\ncontainers:"},
 		{"unknown memory", "", "gke      node limit 5\ncontainers:"},

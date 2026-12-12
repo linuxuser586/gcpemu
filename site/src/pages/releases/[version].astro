@@ -1,0 +1,27 @@
+---
+// One release's notes, docs/releases/<version>.md, rendered as they are in
+// the repository.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import { render } from 'astro:content'
+import { productName, releases, summary, type Release } from '../../releases'
+
+export async function getStaticPaths() {
+  const all = await releases()
+  return all.map((release) => ({ params: { version: release.id }, props: { release } }))
+}
+
+const { release } = Astro.props as { release: Release }
+const { Content, headings } = await render(release)
+const name = productName(release)
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `${name} ${release.id}`,
+    description: summary(release) || `Release notes for ${name} ${release.id}.`,
+    editUrl: `https://github.com/groundfog-dev/groundfog/edit/main/docs/releases/${release.id}.md`,
+  }}
+  headings={headings}
+>
+  <Content />
+</StarlightPage>

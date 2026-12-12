@@ -91,6 +91,7 @@ jobs:
           rc=0
           go mod download || rc=1
           pnpm --dir console install --frozen-lockfile || rc=1
+          pnpm --dir site install --frozen-lockfile || rc=1
           exit "$rc"
       - uses: ./.github/actions/trivy
       # #1205: the Release images, built from main for this runner's

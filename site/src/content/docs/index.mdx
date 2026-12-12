@@ -1,0 +1,71 @@
+---
+title: groundfog
+description: A local emulator for Google Cloud. Run the OpenTofu modules, client SDKs and application code that target GCP on a workstation or in CI, unmodified except for endpoint overrides.
+template: splash
+hero:
+  tagline: A local emulator for Google Cloud. The OpenTofu modules, client SDKs and application code that target GCP run on your workstation or in CI, unmodified except for endpoint overrides.
+  image:
+    file: ../../../../docs/brand/logo-tile.svg
+  actions:
+    - text: Get started
+      link: /get-started/install/
+      icon: right-arrow
+    - text: What it covers
+      link: /reference/coverage/
+      variant: minimal
+    - text: GitHub
+      link: https://github.com/groundfog-dev/groundfog
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+## Quick start
+
+```sh
+groundfog start --detach --services gcs,pubsub
+eval "$(groundfog env)"    # STORAGE_EMULATOR_HOST, PUBSUB_EMULATOR_HOST, GCE_METADATA_HOST, …
+go test ./...              # or gcloud, tofu, kubectl, psql: whatever your code uses
+groundfog stop
+```
+
+One Go binary emulates a subset of Google Cloud's Products: IAM, Cloud Storage, Pub/Sub, Secret
+Manager, Cloud DNS, Artifact Registry, Cloud SQL, GKE, load balancing with Cloud CDN, Cloud NAT and
+Cloud Build. Where behaviour is the point, the real software runs: PostgreSQL for Cloud SQL, k3s for
+GKE, containers for Cloud Build.
+
+## What do you want to do?
+
+<CardGrid>
+  <LinkCard
+    title="Test Pub/Sub and Cloud Storage code"
+    href="/guides/jobs/test-pubsub-and-cloud-storage/"
+  />
+  <LinkCard title="Run OpenTofu against it" href="/guides/jobs/opentofu/" />
+  <LinkCard title="Deploy to a local GKE cluster" href="/guides/jobs/gke/" />
+  <LinkCard title="Use Cloud SQL in tests" href="/guides/jobs/cloud-sql/" />
+  <LinkCard title="Run it in GitHub Actions" href="/guides/jobs/github-actions/" />
+  <LinkCard title="See what it covers" href="/reference/coverage/" />
+</CardGrid>
+
+## Why groundfog?
+
+<CardGrid>
+  <Card title="Unmodified clients" icon="approve-check">
+    gcloud, OpenTofu's `google` provider, the client libraries, kubectl, psql and Docker talk to it
+    as they talk to Google, with endpoint overrides that `groundfog env` prints.
+  </Card>
+  <Card title="Offline and in CI" icon="laptop">
+    No GCP project, no credentials and no bill. An Instance starts in seconds, and `groundfog run`
+    tears it down after your tests.
+  </Card>
+  <Card title="IAM that enforces" icon="padlock">
+    Service accounts, roles, conditions and deny policies, audited by default and enforced with
+    `--iam-mode enforce`.
+  </Card>
+  <Card title="Real where it matters" icon="rocket">
+    Cloud SQL runs PostgreSQL, GKE runs Kubernetes, load balancers proxy real HTTP, and Cloud
+    Build runs your steps as containers.
+  </Card>
+</CardGrid>

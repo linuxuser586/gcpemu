@@ -59,7 +59,7 @@
 // GROUNDFOG_TEST_LOG_DIR to keep each Instance's debug log in a file there.
 // RequireRuntime skips a test on a host with no container runtime.
 //
-// groundfog's documentation is at https://groundfog.dev, and the Go tests
-// section of its README, https://github.com/groundfog-dev/groundfog#go-tests,
+// groundfog's documentation is at https://groundfog.dev, and its Go tests
+// guide, https://groundfog.dev/guides/jobs/test-pubsub-and-cloud-storage/#options,
 // lists every Option.
 package emutest

@@ -4,8 +4,8 @@ A single Go binary that emulates Google Cloud on a workstation or in CI, so the 
 modules, client SDKs and application code that target GCP run unmodified except for endpoint
 overrides. This image runs it in a container.
 
-- Source, issues and full documentation: [github.com/groundfog-dev/groundfog](https://github.com/groundfog-dev/groundfog)
-- Website: [groundfog.dev](https://groundfog.dev)
+- Documentation: [groundfog.dev](https://groundfog.dev)
+- Source and issues: [github.com/groundfog-dev/groundfog](https://github.com/groundfog-dev/groundfog)
 - Licence: [Apache 2.0](https://github.com/groundfog-dev/groundfog/blob/main/LICENSE)
 
 groundfog was called **gcpemu** up to v0.19.2. See "Formerly gcpemu" below.
@@ -30,7 +30,7 @@ groundfog was called **gcpemu** up to v0.19.2. See "Formerly gcpemu" below.
 | Certificate Manager | Self-managed and managed certificates from the local CA, maps, trust configs |
 
 A Web console, served by the API gateway at `/console/`, shows and operates all of them. See
-[Status](https://github.com/groundfog-dev/groundfog#status) for the details of each.
+[Coverage](https://groundfog.dev/reference/coverage/) for the details of each.
 
 ## Quick start
 
@@ -112,7 +112,7 @@ Publish only the ports your clients use. To push images to the registry from the
 - **User**: the image is distroless and runs as a non-root user.
 - **Settings** come from flags (after `start` in the `docker run` line), `GROUNDFOG_*`
   environment variables or `groundfog.yaml`, in that order. See
-  [Configuration](https://github.com/groundfog-dev/groundfog#configuration).
+  [Configuration](https://groundfog.dev/reference/configuration/).
 
 ## Admin token and Web console
 
@@ -141,7 +141,7 @@ docker run -d --name groundfog -p 4562:4562 -p 4443:4443 -p 8085:8085 \
 
 The `--group-add` line works the same from bash, zsh and PowerShell (continue lines with a backtick
 there). Podman works through its own socket, on a best-effort basis. See
-[Container image](https://github.com/groundfog-dev/groundfog#container-image) for Podman, SELinux,
+[Container image](https://groundfog.dev/guides/running/container-image/) for Podman, SELinux,
 Git Bash, reaching Cloud SQL instances and GKE clusters from the host, and serving load balancers.
 
 ## Trusting the CA on the host
@@ -190,7 +190,7 @@ cosign verify \
 ```
 
 Each image also carries an SBOM and SLSA provenance attestation. See
-[Verifying a release](https://github.com/groundfog-dev/groundfog#verifying-a-release) for the
+[Verify a release](https://groundfog.dev/get-started/verify-a-release/) for the
 binaries.
 
 ## Formerly gcpemu

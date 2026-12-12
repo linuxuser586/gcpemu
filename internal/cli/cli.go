@@ -685,7 +685,7 @@ func (o *rootOpts) statusCmd() *cobra.Command {
 			if i.GKE != nil {
 				fmt.Fprintf(out, "%-8s node limit %d\n", "gke", i.GKE.NodeLimit)
 				if oc := i.GKE.Overcommit; oc != nil && oc.Overcommitted {
-					fmt.Fprintf(out, "%-8s overcommitted: %d nodes need about %.2f GiB, the Runtime machine has %.2f GiB (README \"GKE sizing\"); nodes are not refused\n",
+					fmt.Fprintf(out, "%-8s overcommitted: %d nodes need about %.2f GiB, the Runtime machine has %.2f GiB (see https://groundfog.dev/guides/kubernetes/gke-sizing/); nodes are not refused\n",
 						"gke", oc.Nodes, float64(oc.EstimateBytes)/(1<<30), float64(oc.MachineBytes)/(1<<30))
 				}
 			}

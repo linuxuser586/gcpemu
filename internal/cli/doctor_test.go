@@ -444,7 +444,7 @@ func TestCheckCATrust(t *testing.T) {
 	}{
 		{"in a container", pemBytes, true, false, "[--  ] Instance CA trust is the host's in a container: on the host, not in the container, run " +
 			"`docker exec CONTAINER /groundfog ca print > groundfog-ca.pem` and `groundfog --instance container ca install --cert groundfog-ca.pem` " +
-			"(README: \"Trusting the CA on the host\")\n"},
+			"(see https://groundfog.dev/guides/running/container-image/#trusting-the-ca-on-the-host)\n"},
 		{"trusted", pemBytes, false, true, "[ok  ] Instance CA trusted by the OS trust store\n"},
 		{"not trusted", other, false, false, "[--  ] Instance CA not trusted by the OS trust store (run `groundfog ca install`)\n"},
 	} {

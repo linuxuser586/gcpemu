@@ -1,6 +1,7 @@
 name: site
-# Deploys site/ to GitHub Pages on the apex groundfog.dev (#1302). The
-# root page and the 404 page carry the go-import tag that makes the Go
+# Builds the docs site in site/ (Astro Starlight, #1326) and deploys it to
+# GitHub Pages on the apex groundfog.dev (#1302). Every page, the root page
+# and the 404 page included, carries the go-import tag that makes the Go
 # module path groundfog.dev resolve (#1298), so this must be live before
 # the first groundfog release (#1316). A release tag deploys, so the site
 # matches what releases/latest installs; a prerelease tag does not, as
@@ -61,10 +62,39 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.ref.outputs.ref }}
+      # A tag from before #1326 holds the old static site/, with no
+      # package.json: it deploys as it is.
+      - id: kind
+        run: |
+          if [ -f site/package.json ]; then
+            echo "built=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "built=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.kind.outputs.built == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: site/package.json
+      - if: steps.kind.outputs.built == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: site/.nvmrc
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+      # The build fails on a broken internal link or #fragment
+      # (starlight-links-validator).
+      - if: steps.kind.outputs.built == 'true'
+        name: Build the site
+        working-directory: site
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site
+          path: ${{ steps.kind.outputs.built == 'true' && 'site/dist' || 'site' }}
 
   deploy:
     needs: build
@@ -92,12 +122,13 @@ jobs:
       # CDN can serve the old site for a few minutes, hence the retries.
       - name: go-import tag on the root and 404 pages
         run: |
-          want='<meta name="go-import" content="groundfog.dev git https://github.com/groundfog-dev/groundfog">'
+          # Astro writes the tag self-closed (/>), the old static site not.
+          want='<meta name="go-import" content="groundfog\.dev git https://github\.com/groundfog-dev/groundfog" ?/?>'
           for path in / /emutest; do
             for _ in $(seq 1 20); do
               # No -f: the 404 page's body is what go get reads for /emutest.
               page="$(curl -sSL --max-time 30 "https://groundfog.dev${path}?go-get=1" || true)"
-              if grep -qF "$want" <<<"$page"; then
+              if grep -qE "$want" <<<"$page"; then
                 echo "ok: ${path}"
                 continue 2
               fi
