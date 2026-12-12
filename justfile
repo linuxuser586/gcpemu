@@ -43,6 +43,29 @@ console:
     pnpm install --frozen-lockfile
     pnpm build
 
+# #1326: the docs site (site/), Astro Starlight. The build fails on a
+# broken internal link or #fragment (starlight-links-validator).
+[doc("Build the docs site into site/dist (needs pnpm)")]
+[working-directory("site")]
+[env("ASTRO_TELEMETRY_DISABLED", "1")]
+site:
+    pnpm install --frozen-lockfile
+    pnpm build
+
+[doc("Serve the docs site with hot reload at http://localhost:4321/ (needs pnpm)")]
+[working-directory("site")]
+[env("ASTRO_TELEMETRY_DISABLED", "1")]
+site-dev:
+    pnpm install --frozen-lockfile
+    pnpm dev
+
+# The site's generated reference: the CLI, the Admin API, the config keys
+# and the coverage matrix. internal/devtool/sitedocs's test fails while a
+# page is stale.
+[doc("Regenerate the docs site's CLI, Admin API, configuration and coverage pages")]
+site-docs:
+    go run ./internal/devtool/sitedocs
+
 # FR-UI-023: Playwright on Chromium, Firefox and WebKit against a binary
 # with the real console. groundfog-testdir holds the owner locks of the
 # tests' Test data dirs (ADR 0077); it is never released.
@@ -126,9 +149,10 @@ autopilot:
 
 # #1069: measure an Autopilot cluster's Cluster server and nodes, idle and
 # under load, at 1 node and at GROUNDFOG_GKE_SIZING_NODES nodes (at least 4),
-# for the README's GKE sizing table. Prints the table; rerun it when the
+# for the GKE sizing table (site/src/content/docs/guides/kubernetes/gke-sizing.md).
+# Prints the table; rerun it when the
 # k3s image changes. GROUNDFOG_GKE_SIZING_CLI=podman samples with podman stats.
-[doc("Measure GKE Cluster server and node memory/CPU for the README sizing table")]
+[doc("Measure GKE Cluster server and node memory/CPU for the docs site's sizing table")]
 [env("GROUNDFOG_GKE_SIZING", "1")]
 gke-sizing $GROUNDFOG_GKE_SIZING_NODES="5" version=`go run ./internal/devtool version`:
     go test -ldflags "-X groundfog.dev/internal/instance.Version={{ version }}" -tags e2e ./e2e -run '^TestGKESizing$' -count=1 -timeout 60m -v
@@ -139,7 +163,8 @@ gke-sizing $GROUNDFOG_GKE_SIZING_NODES="5" version=`go run ./internal/devtool ve
 # install need sudo, whose timestamp the tests keep alive; on Linux they
 # run only for the runtimes named. macOS and Windows build the release's
 # image unless image names one; on Windows dns install shows UAC dialogs.
-# Each runtime's VLAN result goes into README.md. The parameters are
+# Each runtime's VLAN result goes into the container runtime page
+# (site/src/content/docs/guides/running/container-runtime.md). The parameters are
 # exported under the names the tests read.
 [doc("Run the Pre-release host checks on macOS or Windows (just prerelease <context,...> <image>)")]
 prerelease $GROUNDFOG_PRERELEASE_RUNTIMES="" $GROUNDFOG_PRERELEASE_IMAGE="": build

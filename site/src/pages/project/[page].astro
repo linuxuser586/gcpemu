@@ -1,0 +1,27 @@
+---
+// One community file from the repository root (CONTRIBUTING.md,
+// GOVERNANCE.md, ...), rendered as it is on GitHub. Its H1 is the page
+// title; src/plugins/repo-links.mjs drops it from the body.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import { getCollection, render, type CollectionEntry } from 'astro:content'
+
+export async function getStaticPaths() {
+  const all = await getCollection('community')
+  return all.map((entry) => ({ params: { page: entry.id }, props: { entry } }))
+}
+
+const { entry } = Astro.props as { entry: CollectionEntry<'community'> }
+const { Content, headings } = await render(entry)
+const title = entry.body?.match(/^# (.+)$/m)?.[1] ?? entry.id
+const file = entry.filePath?.split('/').pop() ?? ''
+---
+
+<StarlightPage
+  frontmatter={{
+    title,
+    editUrl: `https://github.com/groundfog-dev/groundfog/edit/main/${file}`,
+  }}
+  headings={headings}
+>
+  <Content />
+</StarlightPage>

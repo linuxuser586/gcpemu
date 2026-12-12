@@ -1,0 +1,31 @@
+---
+// The release notes, newest first, read from docs/releases/ at build time.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import { releases, summary } from '../../releases'
+
+const all = await releases()
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Releases',
+    description: 'Release notes for every groundfog release, newest first.',
+  }}
+>
+  <p>
+    Each release's binaries, checksums, signatures and SBOMs are on its <a
+      href="https://github.com/groundfog-dev/groundfog/releases">GitHub release</a
+    >; <a href="/get-started/verify-a-release/">Verify a release</a> checks them. Releases up to
+    v0.19.2 were published as gcpemu.
+  </p>
+  <ul>
+    {
+      all.map((r) => (
+        <li>
+          <a href={`/releases/${r.id}/`}>{r.id}</a>
+          {summary(r) && <span>: {summary(r)}</span>}
+        </li>
+      ))
+    }
+  </ul>
+</StarlightPage>
