@@ -229,6 +229,17 @@ jobs:
         run: |
           cosign sign --yes "docker.io/groundfog/groundfog@$DIGEST"
           cosign sign --yes "ghcr.io/groundfog-dev/groundfog@$DIGEST"
+      # #1335: the Docker Hub overview follows docs/dockerhub/groundfog.md.
+      # The Action needs a token with the Delete scope, which pushing
+      # doesn't, so it has its own secret. It runs after signing, so a
+      # failure here never leaves an image unsigned (docs/release.md).
+      - uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_DESCRIPTION_TOKEN }}
+          repository: groundfog/groundfog
+          short-description: "Emulates Google Cloud locally and in CI: Storage, Pub/Sub, Cloud SQL, GKE, load balancers and more."
+          readme-filepath: docs/dockerhub/groundfog.md
 
   # #862: the Conformance suite's test backend, groundfog-echo. Its binaries
   # are built once, here rather than in the release job so they never reach
@@ -336,3 +347,11 @@ jobs:
         env:
           DIGEST: ${{ steps.push.outputs.digest }}
         run: cosign sign --yes "docker.io/groundfog/groundfog-echo@$DIGEST"
+      # #1335: as in the image job, from docs/dockerhub/groundfog-echo.md.
+      - uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_DESCRIPTION_TOKEN }}
+          repository: groundfog/groundfog-echo
+          short-description: "Test backend for groundfog's Conformance suite: echoes each HTTP request back as JSON."
+          readme-filepath: docs/dockerhub/groundfog-echo.md

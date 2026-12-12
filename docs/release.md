@@ -67,6 +67,16 @@ To run the check locally, on a host with Docker and Go, for the host's architect
 just echo-dist && docker build --build-arg TARGETARCH="$(go env GOARCH)" -t groundfog-echo:check -f cmd/groundfog-echo/Dockerfile dist-echo && just echo-image-check groundfog-echo:check
 ```
 
+## Docker Hub overviews
+
+After signing, each image job sets its Docker Hub repository's overview and short description from
+`docs/dockerhub/groundfog.md` and `docs/dockerhub/groundfog-echo.md` (#1335), so edit those files,
+not the Docker Hub page: the next release overwrites it. The step logs in as `DOCKERHUB_USERNAME`
+with `DOCKERHUB_DESCRIPTION_TOKEN`, a Docker Hub personal access token with the Read, Write,
+Delete scope, which `peter-evans/dockerhub-description` documents as required; the push keeps
+`DOCKERHUB_TOKEN`, which needs no Delete. If the step fails, the images are already pushed and
+signed: fix the token and re-run the job, or paste the file into Docker Hub by hand.
+
 ## Signing
 
 The release job signs `SHA256SUMS` with keyless cosign (`SHA256SUMS.sigstore.json`), writes an
