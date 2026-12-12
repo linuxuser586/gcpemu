@@ -323,3 +323,51 @@ func triggers(on any) []string {
 	}
 	return nil
 }
+
+// TestScorecardPublishable: the Scorecard workflow (#1337) publishes its
+// results to api.scorecard.dev, which the README badge reads. The API
+// rejects the results unless the workflow keeps to scorecard-action's
+// rules: no workflow-level env or defaults, a read-only top-level token,
+// and only these Actions in the job, so no local composite action either.
+func TestScorecardPublishable(t *testing.T) {
+	const file = ".github/workflows/scorecard.yml"
+	src := readRepoFile(t, file)
+	var doc struct {
+		Env      any            `yaml:"env"`
+		Defaults any            `yaml:"defaults"`
+		On       map[string]any `yaml:"on"`
+		Jobs     map[string]struct {
+			Steps []struct {
+				Uses string         `yaml:"uses"`
+				With map[string]any `yaml:"with"`
+			} `yaml:"steps"`
+		} `yaml:"jobs"`
+	}
+	if err := yaml.Unmarshal([]byte(src), &doc); err != nil {
+		t.Fatalf("%s: %v", file, err)
+	}
+	if doc.Env != nil || doc.Defaults != nil {
+		t.Errorf("%s: workflow-level env or defaults; scorecard-action won't publish", file)
+	}
+	for _, event := range []string{"push", "schedule"} {
+		if _, ok := doc.On[event]; !ok {
+			t.Errorf("%s: does not run on %s", file, event)
+		}
+	}
+	allowed := []string{"actions/checkout", "actions/upload-artifact", "github/codeql-action/upload-sarif", "ossf/scorecard-action", "step-security/harden-runner"}
+	published := false
+	for name, job := range doc.Jobs {
+		for _, step := range job.Steps {
+			action, _, _ := strings.Cut(step.Uses, "@")
+			if step.Uses != "" && !slices.Contains(allowed, action) {
+				t.Errorf("%s: job %s uses %s, which scorecard-action doesn't allow with publish_results", file, name, step.Uses)
+			}
+			if action == "ossf/scorecard-action" && step.With["publish_results"] == true {
+				published = true
+			}
+		}
+	}
+	if !published {
+		t.Errorf("%s: no ossf/scorecard-action step with publish_results: true", file)
+	}
+}
